@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: futurjob
+
+  datasource:
+    # Todos los datos de conexión se inyectan desde el archivo .env del servidor.
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+
+  jpa:
+    hibernate:
+      # La base de datos debe tener previamente el esquema esperado por las entidades.
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+    show-sql: false
+
+server:
+  port: 8080
+
+springdoc:
+  writer-with-order-by-keys: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+# Las claves JWT son obligatorias y se proporcionan en el entorno del contenedor.
+auth:
+  access-token-secret-key: ${AUTH_ACCESS_TOKEN_SECRET_KEY}
+  access-token-expiration: ${AUTH_ACCESS_TOKEN_EXPIRATION:180000}
+  refresh-token-secret-key: ${AUTH_REFRESH_TOKEN_SECRET_KEY}
+  refresh-token-expiration: ${AUTH_REFRESH_TOKEN_EXPIRATION:604800000}
