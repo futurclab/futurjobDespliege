@@ -184,16 +184,4 @@ El volumen de MySQL se mantiene intacto, de modo que no es necesario recrear la 
 5. La VM de la captura dispone de 2 vCPU y 4 GiB de RAM. Los límites de memoria del Compose están pensados para una demo académica con poca carga, no para producción.
 6. Los ZIP originales incluían credenciales de base de datos y claves JWT. Se han eliminado de la configuración empaquetada. Cambia las credenciales que había en esos ZIP y usa claves nuevas.
 
-## Checklist de entrega
 
-- [ ] README incluido en el repositorio.
-- [ ] Imágenes de backend y frontend publicadas en el Container Registry.
-- [ ] VM de Azure encendida, con TCP 80 abierto y SSH restringido a tu IP.
-- [ ] `.env` privado creado en la VM; sin contraseñas en `docker-compose.yml` ni en Git.
-- [ ] `sudo docker compose up -d` levanta base de datos, backend y frontend.
-- [ ] `sudo docker compose ps` muestra los tres servicios en ejecución.
-- [ ] La web carga usando la IP pública de la VM.
-- [ ] El endpoint público de Spring responde.
-- [ ] Documento Word con capturas reales de cada paso y la URL de acceso.
-- [ ] Enlace al repositorio y entrega en Classroom.
-- [ ] VM encendida el día de la corrección.
