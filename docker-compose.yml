@@ -1,0 +1,34 @@
+services:
+  backend:
+    build: ./backend
+    container_name: futurjob-backend
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://demoserver.mysql.database.azure.com:3306/${MYSQL_DATABASE:-futurclab}?useSSL=true&verifyServerCertificate=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      AUTH_ACCESS_TOKEN_SECRET_KEY: ${AUTH_ACCESS_TOKEN_SECRET_KEY}
+      AUTH_REFRESH_TOKEN_SECRET_KEY: ${AUTH_REFRESH_TOKEN_SECRET_KEY}
+      AUTH_ACCESS_TOKEN_EXPIRATION: ${AUTH_ACCESS_TOKEN_EXPIRATION:-180000}
+      AUTH_REFRESH_TOKEN_EXPIRATION: ${AUTH_REFRESH_TOKEN_EXPIRATION:-604800000}
+    expose:
+      - "8080"
+    networks:
+      - app-network
+    mem_limit: 1280m
+
+  frontend:
+    build: ./frontend
+    container_name: futurjob-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    networks:
+      - app-network
+    mem_limit: 192m
+
+networks:
+  app-network:
+    driver: bridge

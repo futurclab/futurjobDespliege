@@ -1,0 +1,31 @@
+---
+import Layout from "./Layout.astro";
+import AppHeader from "../components/Header.astro";
+import AppFooter from "../components/Footer.astro";
+const { title } = Astro.props;
+---
+
+<Layout title={title}>
+  <div class="page">
+    <AppHeader />
+    <main class="main">
+      <slot />
+    </main>
+    <AppFooter />
+  </div>
+</Layout>
+
+<style>
+  .page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .main {
+    flex: 1;
+    min-height: 120vh;
+    background: #f0f0f0;
+    padding: 32px clamp(16px, 5vw, 64px) 64px;
+  }
+</style>

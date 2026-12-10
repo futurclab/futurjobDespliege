@@ -1,0 +1,119 @@
+---
+interface Empleo {
+  id: number;
+  titulo: string;
+  empresa: string;
+  ciudad: string;
+  modalidad: string;
+  inicio: string;
+  imagen: string;
+}
+
+interface Props {
+  empleos: Empleo[];
+  seleccionable?: boolean;
+}
+
+const { empleos, seleccionable = false } = Astro.props;
+
+const Etiqueta = seleccionable ? "button" : "a";
+const extra = seleccionable ? { type: "button" } : { href: "/empleos" };
+---
+
+<ul class="lista">
+  {empleos.map((e, i) => (
+    <li>
+      <Etiqueta
+        class:list={["item", { activo: seleccionable && i === 0 }]}
+        data-empleo={e.id}
+        {...extra}
+      >
+        <img src={e.imagen} alt={e.empresa} />
+        <div class="info">
+          <strong>{e.titulo} {e.ciudad} {e.inicio}</strong>
+          <span class="empresa">{e.empresa} {e.ciudad} ({e.modalidad})</span>
+          <div class="chips">
+            <span class="chip">{e.modalidad}</span>
+            <span class="chip">{e.inicio}</span>
+          </div>
+        </div>
+      </Etiqueta>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.6rem 0.7rem;
+    border: 1.5px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    font-family: inherit;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .item:hover {
+    background: #f6f1ff;
+  }
+
+  .item.activo {
+    background: #f3e9ff;
+    border-color: #a85cf5;
+  }
+
+  .item img {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+
+  .info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  strong {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #000000;
+  }
+
+  .empresa {
+    font-size: 0.7rem;
+    color: #555555;
+  }
+
+  .chips {
+    display: flex;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+  }
+
+  .chip {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: #d9e0ff;
+    color: #2a3f9d;
+    font-size: 0.6rem;
+    font-weight: 600;
+  }
+</style>

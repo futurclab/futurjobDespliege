@@ -1,0 +1,56 @@
+---
+---
+
+<header class="header">
+  <a href="/inicio" class="logo" aria-label="Futurjob, ir al inicio">
+    <img src="/logo.png" alt="Futurjob" height="32" />
+  </a>
+  <nav class="nav" aria-label="Principal">
+    <a href="/empleos">Empleos</a>
+    <a href="/empresas">Empresas</a>
+  </nav>
+  <a href="/perfil" class="profile-btn">
+    Mi perfil
+  </a>
+</header>
+
+<style>
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 12px clamp(16px, 5vw, 64px);
+    background: var(--white);
+  }
+  .logo img {
+    height: 32px;
+    width: auto;
+    display: block;
+  }
+  .nav {
+    display: flex;
+    gap: 24px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .nav a {
+    text-decoration: none;
+    color: var(--blue);
+  }
+  .nav a:hover {
+    text-decoration: underline;
+  }
+  .profile-btn {
+    padding: 8px 24px;
+    border-radius: 999px;
+    background: var(--blue);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .profile-btn:hover {
+    background: var(--blue-dark);
+  }
+</style>

@@ -1,0 +1,41 @@
+
+:root {
+  --blue: #2460a7;
+  --blue-dark: #1d4f8c;
+  --navy: #263e99;
+  --sky: #eef5fd;
+  --line: #d9e5f5;
+  --ink: #14213d;
+  --muted: #5f7092;
+  --white: #ffffff;
+
+  /* Colores de la página principal */
+  --azul: #2f4bf2;
+  --tinta: #101b3d;
+  --lima: #c6f45e;
+  --niebla: #f6f8ff;
+  --blanco: #ffffff;
+  --borde-foto: #e9f1fd;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Montserrat", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--sky);
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}

@@ -1,0 +1,62 @@
+---
+---
+
+<footer class="footer">
+  <div class="cols">
+    <div>
+      <h2>FuturJob</h2>
+      <a href="/sobre-nosotros">Sobre nosotros</a>
+      <a href="/contacto">Contáctenos</a>
+    </div>
+    <div>
+      <h2>Encuentra prácticas</h2>
+      <a href="/empleos">Prácticas</a>
+      <a href="/registro">Crear perfil</a>
+    </div>
+    <div>
+      <h2>Empresas</h2>
+      <a href="/registro">Publicar prácticas</a>
+    </div>
+    <div>
+      <h2>Legal</h2>
+      <a href="/privacidad">Política de privacidad</a>
+      <a href="/cookies">Política de cookies</a>
+      <a href="/terminos">Términos de uso</a>
+    </div>
+  </div>
+  <p class="copy">© 2026 Futurjob.com · Todos los derechos reservados</p>
+</footer>
+
+<style>
+  .footer {
+    padding: 32px clamp(16px, 5vw, 64px);
+    background: var(--navy);
+    color: var(--white);
+    font-size: 11px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 24px;
+  }
+  h2 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  a {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--white);
+    opacity: 0.85;
+    text-decoration: none;
+  }
+  a:hover {
+    opacity: 1;
+    text-decoration: underline;
+  }
+  .copy {
+    margin: 24px 0 0;
+    opacity: 0.85;
+  }
+</style>

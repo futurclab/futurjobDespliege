@@ -1,0 +1,236 @@
+---
+import AppLayout from "../layouts/AppLayout.astro";
+
+const alumno = {
+  nombre: "Álvaro Díaz Pérez",
+  iniciales: "AD",
+  estudios: "2º DAW · Vedruna · Sevilla",
+  presentacion:
+    "Estudiante de Desarrollo de Aplicaciones Web con interés en el desarrollo front-end con React y APIs REST con Spring Boot. Busco una plaza de FCT donde aprender trabajando en equipo.",
+  competencias: [
+    "HTML y CSS",
+    "JavaScript",
+    "React",
+    "Java",
+    "Spring Boot",
+    "MySQL",
+    "Git",
+    "Docker",
+    "Figma",
+    "Scrum",
+  ],
+  cv: "cv-alvaro-diaz.pdf",
+  disponibilidad: [
+    { etiqueta: "Horario", valor: "Mañana" },
+    { etiqueta: "Modalidad", valor: "Presencial o híbrido" },
+    { etiqueta: "Horas", valor: "380 h" },
+    { etiqueta: "Inicio", valor: "Marzo 2027" },
+  ],
+};
+---
+
+<AppLayout title="Mi perfil · Futurjob">
+  <div class="perfil">
+    <section class="card head" aria-label="Datos del alumno">
+      <div class="avatar" aria-hidden="true">
+        {alumno.iniciales}
+      </div>
+      <div class="head-info">
+        <h1>{alumno.nombre}</h1>
+        <p>{alumno.estudios}</p>
+      </div>
+      <button type="button" class="btn">
+        Editar perfil
+      </button>
+    </section>
+
+    <div class="col">
+      <section class="card">
+        <h2>Presentación</h2>
+        <p class="text">{alumno.presentacion}</p>
+      </section>
+
+      <section class="card">
+        <h2>Competencias técnicas</h2>
+        <ul class="chips">
+          {alumno.competencias.map((c) => (
+            <li>{c}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Currículum</h2>
+        <div class="cv">{alumno.cv}</div>
+      </section>
+    </div>
+
+    <aside class="card">
+      <h2>Disponibilidad FCT</h2>
+      <dl class="rows">
+        {alumno.disponibilidad.map((d) => (
+          <div class="row">
+            <dt>{d.etiqueta}</dt>
+            <dd>{d.valor}</dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
+  </div>
+</AppLayout>
+
+<style>
+  .perfil {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 20px;
+    align-items: start;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 24px;
+  }
+  .avatar {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: var(--white);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .head-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .head-info h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .head-info p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--blue);
+    color: var(--white);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover {
+    background: var(--blue-dark);
+  }
+
+  /* Presentación */
+  .text {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  /* Competencias */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chips li {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #e4ebfa;
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .cv {
+    display: grid;
+    place-items: center;
+    min-height: 420px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f6f9fe;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Disponibilidad */
+  .rows {
+    margin: 0;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+  }
+  .row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: right;
+  }
+
+  @media (max-width: 800px) {
+    .perfil {
+      grid-template-columns: 1fr;
+    }
+    .head {
+      flex-wrap: wrap;
+    }
+    .btn {
+      width: 100%;
+    }
+  }
+</style>
