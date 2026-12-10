@@ -1,169 +1,97 @@
-<div align="center">
+# Futurjob: instalación en Azure con Docker Compose
 
-# 🚀 Futurjob
+Documento de referencia para instalar la aplicación Futurjob en una máquina virtual Ubuntu de Azure. El sistema se compone de una web hecha con Astro, una API desarrollada con Spring Boot y una base de datos MySQL, todo ejecutado en contenedores y gestionado desde un único archivo `docker-compose.yml`.
 
-### Tu plataforma web completa, lista para levantar con un solo comando
+## Resumen técnico
 
-![Astro](https://img.shields.io/badge/Frontend-Astro-FF5D01?style=for-the-badge&logo=astro&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Backend-Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![MySQL](https://img.shields.io/badge/BD-MySQL_8.4-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-![Docker](https://img.shields.io/badge/Deploy-Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Azure](https://img.shields.io/badge/Cloud-Azure_VM-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)
+- **Web:** el contenido de Astro se compila a ficheros estáticos y Nginx los publica en el puerto 80.
+- **API:** la aplicación Spring Boot (Java 21) funciona en el puerto 8080, sin acceso desde el exterior.
+- **Enrutado:** Nginx actúa de intermediario y envía al backend todo lo que llegue a `/api/`, `/v3/api-docs` y `/swagger-ui/`.
+- **Datos:** MySQL 8.4 guarda la información en el volumen `futurjob_mysql_data`.
+- **Carga inicial:** `database/init/01-schema.sql` define las 12 tablas del esquema y `database/init/02-seed.sql` inserta los roles, ramas y ciclos básicos.
+- **Arranque:** `docker compose up -d` pone en marcha los tres servicios a la vez.
 
-</div>
+En cuanto a la exposición de puertos, MySQL (3306) y Spring (8080) permanecen dentro de una red interna de Docker. Desde Internet solo se puede acceder al puerto 80, que corresponde a Nginx.
 
----
-
-## 📑 Índice
-
-1. [¿Qué es esto?](#-qué-es-esto)
-2. [Cómo encajan las piezas](#-cómo-encajan-las-piezas)
-3. [Mapa del proyecto](#-mapa-del-proyecto)
-4. [Fase 1 · Empaquetar las imágenes](#-fase-1--empaquetar-las-imágenes)
-5. [Fase 2 · Poner a punto la VM](#-fase-2--poner-a-punto-la-vm)
-6. [Fase 3 · Variables secretas](#-fase-3--variables-secretas)
-7. [Fase 4 · Arrancar el sistema](#-fase-4--arrancar-el-sistema)
-8. [Fase 5 · Comprobar que todo vive](#-fase-5--comprobar-que-todo-vive)
-9. [Fase 6 · Sacar nuevas versiones](#-fase-6--sacar-nuevas-versiones)
-10. [Cosas que debes saber del código](#-cosas-que-debes-saber-del-código)
-
----
-
-## 🎯 ¿Qué es esto?
-
-Un paquete de despliegue que une tres piezas (web, API y base de datos) en una sola orquesta de contenedores. Con un único `docker compose up -d` tienes la aplicación funcionando en tu máquina virtual de Azure, sin instalar Java, Node ni MySQL a mano.
-
-| 🧩 Pieza | 🛠️ Tecnología | 📝 Qué hace |
-|---|---|---|
-| **Web** | Astro + Nginx | Astro prepara las páginas estáticas y Nginx las entrega a los visitantes por el puerto 80. |
-| **API** | Spring Boot · Java 21 | Contiene la lógica de negocio y escucha de forma privada en el 8080. |
-| **Datos** | MySQL 8.4 | Almacena la información en el volumen `futurjob_mysql_data`, que sobrevive a reinicios. |
-
----
-
-## 🗺️ Cómo encajan las piezas
-
-```mermaid
-flowchart LR
-    U([🌍 Visitante]) -->|HTTP :80| N[🟢 Nginx + Astro]
-    N -->|/api · /v3/api-docs · /swagger-ui| S[☕ Spring Boot :8080]
-    S -->|red interna| M[(🐬 MySQL)]
-    M --- V[(💾 volumen futurjob_mysql_data)]
-```
-
-> [!IMPORTANT]
-> **Solo la puerta principal está abierta.** Desde Internet únicamente se llega al puerto **80**. El 8080 (API) y el 3306 (MySQL) quedan escondidos dentro de una red interna de Docker, así que nadie puede conectarse directamente a ellos desde fuera.
-
-### 🌱 ¿Cómo se prepara la base de datos?
-
-Al crearse por primera vez, MySQL ejecuta automáticamente dos scripts de la carpeta `database/init/`:
-
-- 📐 `01-schema.sql` → levanta las **12 tablas** del esquema `futurclab`.
-- 🌿 `02-seed.sql` → rellena lo básico: **roles, ramas y ciclos** formativos.
-
----
-
-## 📂 Mapa del proyecto
+## Contenido del repositorio
 
 ```text
 Futurjob-Deploy/
-├── 📁 backend/               → API en Spring Boot + su Dockerfile
-├── 📁 frontend/              → Web en Astro + Dockerfile + nginx.conf
-├── 📁 database/
-│   └── 📁 init/
-│       ├── 📄 01-schema.sql  → estructura de tablas
-│       └── 📄 02-seed.sql    → datos de arranque
-├── 📁 docs/
-│   └── 📘 Guia_Despliegue_Futurjob.docx
-├── 🐳 docker-compose.yml     → el director de orquesta
-├── 🔐 .env.example           → plantilla de variables secretas
-└── 📖 README.md
+├── backend/                  # Proyecto Spring Boot y su Dockerfile
+├── frontend/                 # Proyecto Astro, Dockerfile y nginx.conf
+├── database/
+│   └── init/
+│       ├── 01-schema.sql     # Estructura de la base futurclab (12 tablas)
+│       └── 02-seed.sql       # Roles, ramas y ciclos de partida
+├── docs/
+│   └── Guia_Despliegue_Futurjob.docx
+├── docker-compose.yml
+├── .env.example
+└── README.md
 ```
 
----
+## 1. Crear y subir las imágenes al registro
 
-## 📦 Fase 1 · Empaquetar las imágenes
-
-> 💻 Se hace **en tu ordenador**, desde la carpeta `Futurjob-Deploy/`.
-
-Reemplaza `USUARIO` por tu cuenta en el registro de contenedores. Aquí se usa **GHCR** (GitHub Container Registry) como ejemplo:
+Ejecuta estos comandos en tu equipo, dentro de la carpeta `Futurjob-Deploy/`. Cambia `USUARIO` por tu cuenta en el registro. El ejemplo emplea GitHub Container Registry (GHCR):
 
 ```bash
-# 🔑 Identifícate (necesitas un token con permiso para escribir paquetes)
+# Login en GHCR (token con permiso para escribir paquetes)
 docker login ghcr.io -u USUARIO
 
-# ☕ Backend
+# Imagen del backend
 docker build -t ghcr.io/USUARIO/futurjob-backend:1.0.0 -f backend/Dockerfile backend
 docker push ghcr.io/USUARIO/futurjob-backend:1.0.0
 
-# 🎨 Frontend
+# Imagen del frontend
 docker build -t ghcr.io/USUARIO/futurjob-frontend:1.0.0 -f frontend/Dockerfile frontend
 docker push ghcr.io/USUARIO/futurjob-frontend:1.0.0
 ```
 
-✅ Entra en tu registro y confirma que ves las dos imágenes con la etiqueta `1.0.0`. Si usas otro proveedor, solo cambia el nombre de las imágenes y el comando de login.
+Entra en el registro y asegúrate de que las dos imágenes aparecen con la etiqueta `1.0.0`. Con otro registro, ajusta los nombres y el comando de login.
 
----
+## 2. Preparar la máquina virtual
 
-## ☁️ Fase 2 · Poner a punto la VM
-
-**1️⃣ Enciende la máquina.** Arranca la VM `PokeAPI` desde el portal de Azure.
-
-**2️⃣ Revisa su IP.** Cuando esté en marcha, recarga la página y mira la IP pública actual.
-
-> [!WARNING]
-> Si la IP es dinámica, puede haber cambiado tras apagar y encender la VM. No reutilices una IP de una captura antigua.
-
-**3️⃣ Configura el firewall (NSG).** En **Redes → Reglas de puerto de entrada**:
-
-| Puerto | Protocolo | Origen | Para qué |
-|:---:|:---:|---|---|
-| `80` | TCP | 🌍 Cualquiera | Acceso a la web |
-| `22` | TCP | 🏠 Solo tu IP | Conexión SSH |
-| `3306` | — | ⛔ Cerrado | MySQL |
-| `8080` | — | ⛔ Cerrado | API interna |
-
-**4️⃣ Conéctate:**
+1. Enciende la VM `PokeAPI` en el portal de Azure.
+2. Cuando termine de arrancar, recarga la página y anota la IP pública vigente. Si la IP es dinámica, puede cambiar después de que la VM haya estado desasignada, así que no uses una IP antigua.
+3. En **Redes > Reglas de puerto de entrada** del NSG, habilita TCP 80 para todo Internet y TCP 22 solo desde tu IP. Los puertos 3306 y 8080 deben seguir cerrados.
+4. Entra por SSH:
 
 ```bash
 ssh USUARIO_LINUX@IP_PUBLICA_ACTUAL
 ```
 
-**5️⃣ Confirma que Docker está listo** (ya viene instalado, no hay que repetirlo):
+Docker ya está instalado, por lo que solo debes verificar las versiones:
 
 ```bash
 sudo docker --version
 sudo docker compose version
 ```
 
-**6️⃣ Mira quién usa el puerto 80.** Puede que el proyecto antiguo siga ocupándolo:
+Después, comprueba que el puerto 80 no esté siendo usado por el despliegue anterior (PokeAPI):
 
 ```bash
 sudo docker ps --format 'table {{.Names}}\t{{.Ports}}'
 ```
 
-> [!CAUTION]
-> Si ves algo como `0.0.0.0:80->...`, descubre primero qué servicio es antes de tocarlo. No borres contenedores ni volúmenes a ciegas. Para liberar el 80 tendrás que detenerlo o moverlo a otro puerto.
+Si algún contenedor aparece con `0.0.0.0:80->...`, identifica de qué servicio se trata antes de hacer nada. No elimines contenedores ni volúmenes sin estar seguro; para dar el puerto 80 a Futurjob tendrás que parar ese servicio o reasignarle otro puerto.
 
----
+## 3. Configurar las variables de entorno
 
-## 🔐 Fase 3 · Variables secretas
-
-**📁 Crea la carpeta de trabajo en la VM:**
+Crea el directorio de despliegue en la VM:
 
 ```bash
 mkdir -p ~/futurjob/database/init
 cd ~/futurjob
 ```
 
-**📤 Sube los archivos desde tu ordenador** (ajusta usuario e IP):
+Desde la raíz del proyecto en tu ordenador, copia los archivos necesarios a la VM (cambia usuario e IP):
 
 ```bash
 scp docker-compose.yml .env.example USUARIO_LINUX@IP_PUBLICA_ACTUAL:~/futurjob/
 scp database/init/*.sql USUARIO_LINUX@IP_PUBLICA_ACTUAL:~/futurjob/database/init/
 ```
 
-**✏️ Crea tu `.env` real en la VM:**
+Ya en la VM, genera el archivo `.env` a partir de la plantilla y edítalo:
 
 ```bash
 cd ~/futurjob
@@ -171,67 +99,54 @@ cp .env.example .env
 nano .env
 ```
 
-Rellena **todas** estas variables:
+Hay que sustituir **todos** los valores siguientes:
 
-| Variable | Qué poner |
-|---|---|
-| `BACKEND_IMAGE` | Ruta exacta de la imagen del backend que subiste |
-| `FRONTEND_IMAGE` | Ruta exacta de la imagen del frontend que subiste |
-| `MYSQL_PASSWORD` | Contraseña larga para el usuario `futurjob_app` |
-| `MYSQL_ROOT_PASSWORD` | Otra contraseña distinta, solo para administrar MySQL |
-| `AUTH_ACCESS_TOKEN_SECRET_KEY` | Clave JWT nueva |
-| `AUTH_REFRESH_TOKEN_SECRET_KEY` | Otra clave JWT nueva, diferente a la anterior |
+- `BACKEND_IMAGE` y `FRONTEND_IMAGE`: la ruta completa de las imágenes que subiste.
+- `MYSQL_PASSWORD`: contraseña robusta del usuario `futurjob_app`, con el que trabaja la aplicación.
+- `MYSQL_ROOT_PASSWORD`: una segunda contraseña, distinta de la anterior, para el administrador de MySQL.
+- `AUTH_ACCESS_TOKEN_SECRET_KEY` y `AUTH_REFRESH_TOKEN_SECRET_KEY`: dos claves JWT nuevas y diferentes entre sí.
 
-🎲 **Genera las dos claves JWT** directamente en la VM:
+Para obtener las claves JWT, ejecuta dos veces en la VM:
 
 ```bash
 openssl rand -base64 32
 openssl rand -base64 32
 ```
 
-🔒 **Cierra el archivo** para que solo tu usuario pueda leerlo:
+Limita el acceso al archivo:
 
 ```bash
 chmod 600 .env
 ```
 
-> [!NOTE]
-> El `.env` jamás debe subirse a GitHub ni meterse en una imagen Docker. El `.gitignore` ya lo excluye.
+El `.env` no debe subirse a GitHub ni incluirse en ninguna imagen Docker. El `.gitignore` del proyecto ya lo ignora.
 
----
+## 4. Desplegar la aplicación
 
-## ▶️ Fase 4 · Arrancar el sistema
-
-**🔑 Identifícate en el registro desde la VM** (ejemplo con GHCR):
+Identifícate en el registro desde la VM (ejemplo con GHCR):
 
 ```bash
 sudo docker login ghcr.io -u USUARIO
 ```
 
-**⬇️ Descarga las imágenes y 🚀 enciende todo**, desde `~/futurjob`:
+Estando en `~/futurjob`, descarga las imágenes y lanza los servicios:
 
 ```bash
 sudo docker compose pull
 sudo docker compose up -d
 ```
 
-> 💡 **El comando que lo arranca todo:**
-> ```bash
-> sudo docker compose up -d
-> ```
+El comando que inicia el proyecto completo es:
 
-Lo que ocurre en el primer encendido:
+```bash
+sudo docker compose up -d
+```
 
-1. 🐬 MySQL crea la base `futurclab` y ejecuta `01-schema.sql` y luego `02-seed.sql`.
-2. ⏳ Spring Boot espera a que MySQL declare que está sano.
-3. ☕ Una vez listo, la API se pone en marcha.
+En la primera ejecución, MySQL crea la base `futurclab` y lanza `01-schema.sql` y después `02-seed.sql`. El backend no se inicia hasta que MySQL supera su comprobación de salud.
 
-> [!WARNING]
-> **Sobre tus datos:** viven en el volumen `futurjob_mysql_data`. Los scripts de `database/init/` solo corren cuando MySQL parte de una carpeta de datos vacía; en reinicios posteriores no se repiten. Evita `sudo docker compose down -v` salvo que de verdad quieras **borrar toda la base de datos**.
+**Persistencia de datos:** la información se almacena en el volumen `futurjob_mysql_data`. Los scripts de `database/init/` únicamente se ejecutan si MySQL empieza con el directorio de datos vacío, por lo que no se repiten en arranques posteriores. No uses `sudo docker compose down -v` a no ser que quieras eliminar deliberadamente la base de datos entera.
 
----
-
-## 🩺 Fase 5 · Comprobar que todo vive
+## 5. Validar el funcionamiento
 
 ```bash
 sudo docker compose ps
@@ -240,60 +155,31 @@ sudo docker compose logs --tail=100 backend
 sudo docker compose logs --tail=100 frontend
 ```
 
-Prueba estas direcciones desde un navegador fuera de la VM:
+Desde un navegador que no esté en la VM, abre:
 
-| 🔗 URL | ✨ Qué deberías ver |
-|---|---|
-| `http://IP_PUBLICA_ACTUAL/` | La portada de Astro |
-| `http://IP_PUBLICA_ACTUAL/perfil` | La página estática de perfil |
-| `http://IP_PUBLICA_ACTUAL/api/v1/main/public` | Respuesta del endpoint público de Spring |
-| `http://IP_PUBLICA_ACTUAL/v3/api-docs` | JSON de OpenAPI (si el backend funciona) |
+- `http://IP_PUBLICA_ACTUAL/`: portada de Astro.
+- `http://IP_PUBLICA_ACTUAL/perfil`: página estática de perfil.
+- `http://IP_PUBLICA_ACTUAL/api/v1/main/public`: endpoint público del backend.
+- `http://IP_PUBLICA_ACTUAL/v3/api-docs`: especificación OpenAPI en JSON, siempre que el backend esté activo.
 
-<details>
-<summary>🔧 <b>¿Algo falla? Pistas rápidas</b></summary>
+Si la API no se inicia, mira los logs del backend y de la base de datos. Un error de Hibernate `Schema-validation` indica normalmente que las tablas o columnas del SQL no se corresponden con las entidades Java. Un error de conexión suele significar que MySQL todavía no está operativo o que las credenciales del `.env` son incorrectas.
 
-<br>
+## 6. Publicar actualizaciones
 
-- **Error de Hibernate `Schema-validation`** → las tablas o columnas del SQL no coinciden con las entidades Java.
-- **Error de conexión a la base de datos** → MySQL aún no está listo, o las credenciales del `.env` no son las correctas.
-- Revisa siempre primero los logs del backend y de `db`.
-
-</details>
-
----
-
-## 🔄 Fase 6 · Sacar nuevas versiones
-
-Sin perder ni un dato:
-
-1. 🏷️ Publica imágenes con una etiqueta nueva (por ejemplo `1.0.1`).
-2. ✏️ Cambia `BACKEND_IMAGE` y `FRONTEND_IMAGE` en el `.env`.
-3. 🔁 Ejecuta:
+Para desplegar una versión nueva sin tocar los datos, publica las imágenes con otra etiqueta (por ejemplo `1.0.1`), modifica `BACKEND_IMAGE` y `FRONTEND_IMAGE` en el `.env` y ejecuta:
 
 ```bash
 sudo docker compose pull
 sudo docker compose up -d
 ```
 
-El volumen de MySQL se mantiene, así que no hace falta recrear la base de datos.
+El volumen de MySQL no se modifica, por lo que no es necesario recrear la base de datos.
 
----
+## Aspectos a tener en cuenta
 
-## 🧐 Cosas que debes saber del código
-
-| # | 📌 Observación |
-|:---:|---|
-| 1 | El frontend solo tiene las rutas `/` y `/perfil`. La portada enlaza a `/login` y `/registro`, pero esas páginas no existen aún y mostrarán **404**. |
-| 2 | La web todavía no hace llamadas `fetch` a Spring. Nginx ya deja el mismo origen preparado para usar rutas relativas como `/api/v1/...` más adelante. |
-| 3 | El backend usa `ddl-auto: validate`: **no** crea ni modifica tablas. El esquema lo construyen los scripts SQL al iniciar MySQL. |
-| 4 | `02-seed.sql` solo mete roles, ramas y ciclos. **No** crea ninguna cuenta administradora con contraseña por defecto. |
-| 5 | La VM tiene 2 vCPU y 4 GiB de RAM. Los límites de memoria del Compose están pensados para una **demo académica**, no para producción. |
-| 6 | Los ZIP originales traían credenciales de BD y claves JWT. Se quitaron de la configuración empaquetada: **cámbialas** y usa claves nuevas. |
-
----
-
-<div align="center">
-
-🛠️ Hecho con Astro, Spring Boot, MySQL y mucho Docker
-
-</div>
+1. La web de Astro solo tiene las rutas `/` y `/perfil`. La portada enlaza a `/login` y `/registro`, pero esas páginas no están en el ZIP y devolverán un 404 hasta que se creen.
+2. El frontend todavía no hace peticiones `fetch` al backend. Nginx ya deja preparado el mismo origen para poder usar rutas relativas del tipo `/api/v1/...` en el futuro.
+3. El backend utiliza `ddl-auto: validate`, es decir, no crea ni cambia tablas por sí mismo. El esquema se genera a partir de los scripts SQL al inicializar MySQL.
+4. `02-seed.sql` inserta los roles, ramas y ciclos que ya existían como datos iniciales. No genera ningún usuario administrador con contraseña por defecto.
+5. La VM dispone de 2 vCPU y 4 GiB de RAM. Los límites de memoria del Compose se han ajustado para una demostración académica con poca carga y no sirven como configuración de producción.
+6. Los ZIP originales incluían credenciales de la base de datos y claves JWT, que se han eliminado de la configuración empaquetada. Cambia las que aparecían en esos ZIP y emplea claves nuevas.
