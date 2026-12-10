@@ -1,3 +1,4 @@
+
 :root {
   --blue: #2460a7;
   --blue-dark: #1d4f8c;
@@ -7,6 +8,14 @@
   --ink: #14213d;
   --muted: #5f7092;
   --white: #ffffff;
+
+  /* Colores de la página principal */
+  --azul: #2f4bf2;
+  --tinta: #101b3d;
+  --lima: #c6f45e;
+  --niebla: #f6f8ff;
+  --blanco: #ffffff;
+  --borde-foto: #e9f1fd;
 }
 
 *,

@@ -1,18 +1,15 @@
+
 ---
 import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Tarjetas from "../components/Tarjetas.astro";
+import Footer from "../components/Footer.astro";
 ---
 
-<Layout title="Futurjob">
-  <main>
-    <h1>Futurjob</h1>
-    <p>
-      <a href="/login">Log in</a>
-    </p>
-    <p>
-      <a href="/registro">Sign Up</a>
-    </p>
-    <p>
-      <a href="/perfil">Perfil (provisional)</a>
-    </p>
-  </main>
+<Layout>
+  <Header />
+  <Hero />
+  <Tarjetas />
+  <Footer />
 </Layout>

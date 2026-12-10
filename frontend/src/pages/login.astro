@@ -1,0 +1,34 @@
+---
+import Layout from "../layouts/Layout.astro";
+import HeaderLogin from "../components/HeaderLogin.astro";
+import FooterLogin from "../components/FooterLogin.astro";
+import LoginCard from "../components/LoginCard.astro";
+---
+
+<Layout title="Iniciar sesión · Futurjob">
+  <div class="page">
+    <HeaderLogin />
+
+    <main class="main">
+      <LoginCard />
+    </main>
+
+    <FooterLogin />
+  </div>
+</Layout>
+
+<style>
+  .page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 48px 20px;
+  }
+</style>
