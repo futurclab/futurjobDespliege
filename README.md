@@ -183,17 +183,3 @@ El volumen de MySQL se conserva. No hace falta volver a crear la base de datos p
 4. El SQL `02-seed.sql` inserta los roles, ramas y ciclos que ya aparecían como datos iniciales en el proyecto. No crea una cuenta administradora con una contraseña predeterminada.
 5. La VM de la captura tiene 2 vCPU y 4 GiB de RAM. Los límites de memoria del Compose están ajustados para una demostración académica de baja carga. No es una configuración de producción.
 6. Los ZIP originales contenían credenciales de base de datos y claves JWT. Se han retirado de la configuración empaquetada. Cambia las credenciales que aparecían en los ZIP originales y utiliza claves nuevas.
-
-## Lista de comprobación para la entrega
-
-- [ ] README incluido en el repositorio.
-- [ ] Imágenes del backend y frontend publicadas en el Container Registry.
-- [ ] VM Azure iniciada, con TCP 80 permitido y SSH limitado a tu IP.
-- [ ] `.env` privado creado en la VM; sin contraseñas en `docker-compose.yml` ni en Git.
-- [ ] `sudo docker compose up -d` levanta base de datos, backend y frontend.
-- [ ] `sudo docker compose ps` muestra los tres servicios en ejecución.
-- [ ] La web se abre por la IP pública de la VM.
-- [ ] El endpoint público de Spring responde.
-- [ ] Documento Word con capturas reales de los pasos y URL de acceso.
-- [ ] Enlace al repositorio y entrega en Classroom.
-- [ ] VM encendida el día de la corrección.
